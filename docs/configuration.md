@@ -160,10 +160,10 @@ These names are used in `[keys.*]` and can also be typed after `:`.
 | Command | Default keys |
 | --- | --- |
 | `scroll_down [n]`, `scroll_up [n]` | `j` `<Down>`, `k` `<Up>` |
-| `scroll_left [n]`, `scroll_right [n]` | `h` `<Left>`, `l` `<Right>` |
+| `scroll_left [n]`, `scroll_right [n]` | `h`, `l` |
 | `half_page_down [n]`, `half_page_up [n]` | `<C-d>`, `<C-u>` |
 | `screen_down [n]`, `screen_up [n]` | `<C-f>` `<Space>` `<PageDown>`, `<C-b>` `<S-Space>` `<PageUp>` |
-| `next_page [n]`, `prev_page [n]` | `J`, `K` |
+| `next_page [n]`, `prev_page [n]` | `J` `<Right>`, `K` `<Left>` |
 | `goto_first`, `goto_last` | `gg` `<Home>`, `G` `<End>` |
 | `goto_page <n>` | — |
 | `zoom_in [n]`, `zoom_out [n]`, `zoom_reset` | `+`, `-`, `=` |

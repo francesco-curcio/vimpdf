@@ -148,7 +148,7 @@ Press `?` in the viewer for the list of the bindings that are actually active
 | `h` / `l`, `←` / `→` | Scroll left / right (when the page is wider than the window) |
 | `<C-d>` / `<C-u>` | Half screen down / up |
 | `<C-f>` / `<C-b>`, `Space` / `<S-Space>`, `PageDown` / `PageUp` | Full screen down / up |
-| `J` / `K` | Next / previous page (snaps to the page top) |
+| `J` / `K` (or `<Right>` / `<Left>`) | Next / previous page (snaps to the page top) |
 | `gg` / `G`, `Home` / `End` | First page / end of document; `<n>G` or `<n>gg` goes to page n |
 | `+` / `-` | Zoom in / out (one `zoom.step` each) |
 | `=` | Zoom to 100% |
