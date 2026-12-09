@@ -10,6 +10,7 @@ mod links;
 mod modes;
 mod platform;
 mod present;
+mod print;
 mod render;
 mod search;
 mod selection;

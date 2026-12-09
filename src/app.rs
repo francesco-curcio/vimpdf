@@ -97,6 +97,9 @@ pub struct VimpdfApp {
     menu_return: Mode,
     show_props: bool,
     settings: Option<ui::settings::SettingsWindow>,
+    print: Option<ui::print::PrintWindow>,
+    /// The options last printed with, for the next Print window.
+    last_print: crate::print::Job,
     /// The tab to show once the last session's tabs are open.
     /// The last session's tabs and the active one, until the first frame.
     restored: Option<(Vec<PathBuf>, Option<PathBuf>)>,
@@ -176,6 +179,8 @@ impl VimpdfApp {
             },
             show_props: false,
             settings: None,
+            print: None,
+            last_print: Default::default(),
             restored: None,
             held_commands: Vec::new(),
             clipboard_image: None,
@@ -600,6 +605,10 @@ impl VimpdfApp {
                 }
             }
             Command::ToggleProperties => self.show_props = !self.show_props,
+            Command::Print(None) => self.open_print(),
+            Command::Print(Some(job)) => {
+                self.print(job);
+            }
             Command::Set { option, value } => self.set_option(ctx, &option, &value),
             Command::Source => self.source_config(ctx),
             Command::Cancel => self.cancel(),
@@ -752,6 +761,68 @@ impl VimpdfApp {
         self.start_placing(place::Purpose::Text { size, color });
     }
 
+    fn open_print(&mut self) {
+        let printers = crate::print::printers();
+        if printers.is_empty() {
+            return self.error("No printers found (lpstat -e lists none)");
+        }
+        self.keys.reset();
+        self.print = Some(ui::print::PrintWindow::new(
+            self.last_print.clone(),
+            printers,
+            crate::print::default_printer(),
+        ));
+    }
+
+    /// The current page, counted from 1.
+    fn page_number(&self) -> usize {
+        self.viewport
+            .as_ref()
+            .map_or(1, |vp| vp.current_page(&self.view.layout) + 1)
+    }
+
+    /// Print the document as shown, unsaved annotations included. True when
+    /// it was sent.
+    fn print(&mut self, mut job: crate::print::Job) -> bool {
+        let typed = job.pages.clone();
+        let sent = crate::print::page_ranges(&typed, self.page_number(), self.view.page_count())
+            .and_then(|pages| {
+                job.pages = pages;
+                crate::print::submit(&job, &self.view.render_source, &self.view.file_name())
+            });
+        match sent {
+            Ok(()) => {
+                let default = job
+                    .printer
+                    .is_none()
+                    .then(crate::print::default_printer)
+                    .flatten();
+                self.info(crate::print::summary(&job, default.as_deref()));
+                // Remembered as typed: "%" stays the current page.
+                self.last_print = crate::print::Job {
+                    pages: typed,
+                    ..job
+                };
+                true
+            }
+            Err(e) => {
+                self.error(e);
+                false
+            }
+        }
+    }
+
+    /// What the Print window chose: printing closes it, unless that failed.
+    fn print_outcome(&mut self, outcome: ui::print::Outcome) {
+        let done = match outcome {
+            ui::print::Outcome::Print(job) => self.print(job),
+            ui::print::Outcome::Cancel => true,
+        };
+        if done {
+            self.print = None;
+        }
+    }
+
     fn open_settings(&mut self) {
         if self.settings.is_none() {
             let file = self
@@ -874,6 +945,17 @@ impl VimpdfApp {
             if let Some(tok) = key_tokens(&events).into_iter().next() {
                 self.keys.reset();
                 self.confirm_key(ctx, &tok);
+            }
+            return Vec::new();
+        }
+        // The Print window takes the keyboard, except in a field being typed in.
+        if let Some(window) = self.print.as_mut() {
+            if !ctx.text_edit_focused() && !egui::Popup::is_any_open(ctx) {
+                let events = ctx.input(|i| i.events.clone());
+                let outcome = key_tokens(&events).iter().find_map(|tok| window.key(tok));
+                if let Some(outcome) = outcome {
+                    self.print_outcome(outcome);
+                }
             }
             return Vec::new();
         }
@@ -1146,6 +1228,20 @@ impl eframe::App for VimpdfApp {
         }
         if self.show_props {
             self.show_properties(&ctx);
+        }
+        if self.print.is_some() {
+            let pages = format!(
+                "of {} · % = this page ({})",
+                self.view.page_count(),
+                self.page_number()
+            );
+            if let Some(outcome) = self
+                .print
+                .as_mut()
+                .and_then(|w| w.show(&ctx, font_size, &pages))
+            {
+                self.print_outcome(outcome);
+            }
         }
         if let Some(cmd) = self.show_settings(&ctx) {
             ui_commands.push(cmd);

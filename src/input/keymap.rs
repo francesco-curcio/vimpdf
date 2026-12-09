@@ -377,6 +377,15 @@ impl Keymap {
             k.bind("<D-w>", Quit);
             k.bind("<D-t>", NewTab);
         }
+        // Print: Cmd+P on macOS, Ctrl+P elsewhere.
+        k.bind(
+            if cfg!(target_os = "macos") {
+                "<D-p>"
+            } else {
+                "<C-p>"
+            },
+            Print(None),
+        );
         k
     }
 

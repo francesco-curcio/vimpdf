@@ -165,6 +165,8 @@ pub enum Command {
     OpenSettings,
     /// The Settings window, on its key bindings page.
     OpenKeyBindings,
+    /// `:print`: the Print window (`None`), or print at once.
+    Print(Option<crate::print::Job>),
     /// Document properties window.
     ToggleProperties,
     /// Open the `:` command line, optionally prefilled.
@@ -271,6 +273,7 @@ const SIMPLE: &[(&str, Command)] = &[
     ("settings", Command::OpenSettings),
     ("key_bindings", Command::OpenKeyBindings),
     ("properties", Command::ToggleProperties),
+    ("print", Command::Print(None)),
     ("redact", Command::RedactSelection),
     ("redact_area", Command::RedactArea),
     ("copy_area", Command::CopyArea),
@@ -474,6 +477,7 @@ pub const EX_COMMANDS: &[&str] = &[
     "help",
     "info",
     "open",
+    "print",
     "properties",
     "qall",
     "qall!",
@@ -565,6 +569,7 @@ pub fn parse_ex(line: &str) -> Result<Option<Command>, String> {
             _ => return Err(":zoom takes a percentage, e.g. :zoom 150".into()),
         },
         "properties" | "info" => Command::ToggleProperties,
+        "print" if !rest.is_empty() => Command::Print(Some(crate::print::parse(rest)?)),
         "config" => Command::EditConfig,
         "settings" | "preferences" | "prefs" => Command::OpenSettings,
         "keys" | "keybindings" | "map" => Command::OpenKeyBindings,
@@ -751,6 +756,12 @@ mod tests {
             parse_ex("search Standard Model"),
             Ok(Some(Command::Search("Standard Model".into())))
         );
+        assert_eq!(parse_ex("print"), Ok(Some(Command::Print(None))));
+        assert!(matches!(
+            parse_ex("print 2-3 duplex"),
+            Ok(Some(Command::Print(Some(j)))) if j.pages == "2-3" && j.two_sided
+        ));
+        assert!(parse_ex("print sideways").is_err());
         assert!(parse_ex("frobnicate").is_err());
     }
 

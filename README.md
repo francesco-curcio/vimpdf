@@ -279,7 +279,8 @@ Press `:` and type a command, then Enter. `Esc` (or Backspace on an empty line)
 cancels; Up / Down browse the history.
 
 `Tab` completes, like in a shell: command names, option names after `:set`,
-and file paths after `:open` / `:e`, `:w`, `:saveas` and `:redact` (only
+`:print` options and printer names, and file paths after `:open` / `:e`,
+`:w`, `:saveas` and `:redact` (only
 folders and PDFs; relative paths start from the open document's folder, `~`
 works, hidden files appear once you type a dot). The first `Tab` completes as
 far as all matches agree and lists them above the line; pressing it again
@@ -312,6 +313,8 @@ steps through them, `Shift+Tab` backwards.
 | `:e!` | Reload the file, discarding unsaved annotations |
 | `:annotations` | Annotations panel |
 | `:info` | Document properties |
+| `:print` | The Print window (also File → Print…, `Cmd+P` / `Ctrl+P`); see "Printing" |
+| `:print <options>` | Print at once, e.g. `:print 3-7,10 copies=2 duplex`; see "Printing" |
 | `:settings` | Settings window (Edit → Settings…): every option with a control, applied as you change it; Save (`Cmd+S` / `Ctrl+S`) writes what differs from the config file into it (comments kept), Cancel or `Esc` undoes them |
 | `:keys` | The Settings window's key bindings page (Edit → Key bindings…): every command with its keys, in normal and visual mode. `j`/`k` pick a command, `a` or Enter adds a key (press it, then Enter; a clash is pointed out), `h`/`l` and `x` remove one, `r` resets the command, `v` switches mode, `/` filters. `gt` switches between the two pages |
 | `:config` | Open the config file in your text editor |
@@ -442,6 +445,33 @@ To keep Firefox's Downloads folder clean, set these in `about:config` (they
 only affect files opened with another application, not normal downloads):
 `browser.download.start_downloads_in_tmp_dir = true` and
 `browser.helperApps.deleteTempFileOnExit = true`.
+
+### Printing
+
+vimpdf prints through the system's print service (CUPS, the `lp` command, on
+macOS and Linux). What's printed is the document as it is now, unsaved
+annotations included, in its own colours even in dark mode.
+
+`:print` (File → Print…, `Cmd+P` on macOS, `Ctrl+P` elsewhere) opens the Print
+window: `j`/`k` pick a row, `h`/`l` change it (printer, copies, two-sided, fit
+to page), page numbers are typed straight into the Pages row (`a` clears it:
+all pages), Enter prints, `Esc` cancels. It starts with the options you last
+printed with.
+
+`:print <options>` prints without the window. Options, in any order:
+
+| Option | Meaning |
+| --- | --- |
+| `3-7,10` | Pages to print (default: all). `%` is the current page, `5-` runs to the end, `-3` from the start |
+| `copies=N` | Number of copies |
+| `duplex` / `simplex` | Two-sided (long edge) / one-sided |
+| `fit` | Scale the pages to fit the paper |
+| `printer=NAME` | Another printer than the default (`Tab` completes the names) |
+| `name=value` | Any other CUPS option, passed to `lp -o` as it is, e.g. `media=A4`, `landscape=true`, or a printer's own option from `lpoptions -l` |
+
+Some printers have their own option for two-sided printing instead of the
+standard one that `duplex` sets: `lpoptions -p <printer> -l` lists them
+(e.g. `:print CNDuplex=DuplexFront`).
 
 ### Redaction (censoring)
 

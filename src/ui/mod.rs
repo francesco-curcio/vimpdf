@@ -9,6 +9,7 @@ pub mod help;
 pub mod keybindings;
 pub mod menubar;
 pub mod outline;
+pub mod print;
 pub mod scrollbar;
 pub mod settings;
 pub mod statusbar;

@@ -196,6 +196,7 @@ These names are used in `[keys.*]` and can also be typed after `:`.
 | `edit_config` | — (`:config`) |
 | `settings` | — (`:settings`) |
 | `properties` | — (`:info`) |
+| `print` | `<D-p>` on macOS, `<C-p>` elsewhere (`:print`): the Print window |
 | `next_tab` | `gt`, `<C-PageDown>`, `<C-Tab>` (with a count: that tab) |
 | `prev_tab` | `gT`, `<C-PageUp>`, `<C-S-Tab>` |
 | `goto_tab <n>` | `<D-1>`…`<D-9>` on macOS, `<A-1>`…`<A-9>` elsewhere |

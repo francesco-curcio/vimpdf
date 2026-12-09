@@ -41,6 +41,13 @@ pub fn complete(line: &str, base_dir: &Path) -> Completion {
         options(arg)
     } else if PATH_COMMANDS.contains(&word) {
         paths(arg, base_dir)
+    } else if word == "print" {
+        // Only the last word is completed.
+        let last = arg.rsplit(char::is_whitespace).next().unwrap_or("");
+        return Completion {
+            start: line.len() - last.len(),
+            candidates: crate::print::complete(last),
+        };
     } else {
         Vec::new()
     };

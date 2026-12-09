@@ -103,12 +103,13 @@ impl VimpdfApp {
                 )
                 .enabled(self.persist.annotated_copy.is_some()),
                 self.item(
-                    "A&pply redactions…",
+                    "Apply re&dactions…",
                     Command::EnterCommandLine("redact ".into()),
                     ":redact",
                 )
                 .enabled(has_marks),
                 Item::Separator,
+                self.item("&Print…", Command::Print(None), ":print"),
                 self.item("Document &info…", Command::ToggleProperties, ":info"),
                 Item::Separator,
                 self.item("Next ta&b", Command::NextTab, "gt")

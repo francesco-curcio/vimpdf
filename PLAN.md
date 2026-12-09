@@ -23,7 +23,7 @@ in `docs/architecture.md`.
   references/figures/equations, remembered reading position.
 
 Non-goals: writing a PDF renderer (MuPDF does that), editing page content,
-form filling, printing, Windows support.
+form filling, Windows support.
 
 ## Not yet checked by a human
 
